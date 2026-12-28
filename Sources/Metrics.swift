@@ -20,16 +20,66 @@ func readKernel<T>(_ key: String, _ initial: T) -> T? {
     return rc == 0 && size == MemoryLayout<T>.size ? result : nil
 }
 let host = mach_host_self()
-let page = Double(vm_kernel_page_size)
-let total = Double(ProcessInfo.processInfo.physicalMemory)
+let pageBytes = UInt64(vm_kernel_page_size)
+let physicalBytes = ProcessInfo.processInfo.physicalMemory
+let page = Double(pageBytes)
+let total = Double(physicalBytes)
+
+enum PressureReading {
+    typealias Reader = @convention(c) (UnsafeMutablePointer<Int32>) -> Int32
+    // Private API. Resolve once, without a hard dependency at launch.
+    static let reader: Reader? = {
+        guard let handle = dlopen(nil, RTLD_LAZY),
+              let symbol = dlsym(handle, "memorystatus_get_level") else { return nil }
+        return unsafeBitCast(symbol, to: Reader.self)
+    }()
+
+    static func value(_ read: Reader?) -> Int? {
+        var level: Int32 = -1
+        guard let read, read(&level) == 0, (0...100).contains(level) else { return nil }
+        return 100 - Int(level)
+    }
+}
+
 struct Sample {
     let time = ProcessInfo.processInfo.systemUptime
     let pressure = readKernel("kern.memorystatus_vm_pressure_level", Int32(0)) ?? 0
+    let graphValue = PressureReading.value(PressureReading.reader)
     let swap = readKernel("vm.swapusage", xsw_usage()).map { Double($0.xsu_used) }
     var apps, wired, compressed, cached: Double?
-    var used: Double? {
-        guard let apps, let wired, let compressed else { return nil }
-        return apps + wired + compressed
+    var free, used: Double?
+
+    struct Memory {
+        var apps, wired, compressed, cached, free, used: Double?
+    }
+
+    static func account(_ vm: vm_statistics64_data_t, physical: UInt64, pageSize: UInt64) -> Memory {
+        var result = Memory()
+        guard pageSize > 0, physical >= pageSize, physical % pageSize == 0 else { return result }
+        let pages = physical / pageSize
+        func bytes(_ count: UInt64) -> Double? {
+            count <= pages ? Double(count * pageSize) : nil
+        }
+        let internalPages = UInt64(vm.internal_page_count)
+        let purgeable = UInt64(vm.purgeable_count)
+        let external = UInt64(vm.external_page_count)
+        result.wired = bytes(UInt64(vm.wire_count))
+        result.compressed = bytes(UInt64(vm.compressor_page_count))
+        if internalPages <= pages && purgeable <= internalPages {
+            result.apps = bytes(internalPages - purgeable)
+            result.cached = bytes(external + purgeable)
+        }
+        // Speculative file pages are already included in external pages.
+        let free = UInt64(vm.free_count)
+        let speculative = UInt64(vm.speculative_count)
+        guard free <= pages, speculative <= free, speculative <= external else { return result }
+        let available = free - speculative
+        result.free = bytes(available)
+        // Purgeable pages contribute to both used memory and cached files.
+        if external <= pages - available {
+            result.used = bytes(pages - available - external)
+        }
+        return result
     }
     var outs, ins: UInt64?
     init() {
@@ -40,14 +90,10 @@ struct Sample {
                 host_statistics64(host, HOST_VM_INFO64, $0, &count)
             }
         }
-        guard status == KERN_SUCCESS else { return }
-        wired = Double(vm.wire_count)*page
-        compressed = Double(vm.compressor_page_count)*page
-        cached = (Double(vm.external_page_count)+Double(vm.purgeable_count))*page
-        // Never attribute the residual system-wide accounting gap to apps.
-        if vm.internal_page_count >= vm.purgeable_count {
-            apps = Double(vm.internal_page_count - vm.purgeable_count)*page
-        }
+        guard status == KERN_SUCCESS, Int(count) == MemoryLayout.size(ofValue: vm)/4 else { return }
+        let memory = Self.account(vm, physical:physicalBytes, pageSize:pageBytes)
+        (apps, wired, compressed) = (memory.apps, memory.wired, memory.compressed)
+        (cached, free, used) = (memory.cached, memory.free, memory.used)
         outs = vm.swapouts
         ins = vm.swapins
     }
@@ -63,11 +109,52 @@ func speed(_ x: Double?) -> String {
     return n == 0 ? "0" : (n < 0.1 ? tr("<0.1","<0,1") : decimal(n, n < 10 ? 1 : 0))
 }
 func testMetrics() {
+    // A snapshot with 32 GiB RAM and 16 KiB pages. No user data is needed.
+    var vm = vm_statistics64_data_t()
+    vm.external_page_count = 146000
+    vm.purgeable_count = 4077
+    vm.free_count = 3311
+    vm.speculative_count = 2000
+    vm.internal_page_count = 500000
+    func snapshot() -> Sample.Memory { Sample.account(vm,physical:32 << 30,pageSize:16384) }
+    let base = snapshot()
+    precondition(base.used == 32*gib-147311*16384)
+    precondition(base.free == 1311*16384 && base.cached == 150077*16384)
+    precondition(base.apps == 495923*16384)
+    vm.purgeable_count = 0
+    let zero = snapshot()
+    precondition(zero.used == base.used && zero.cached == 146000*16384 && zero.apps == 500000*16384)
+    let smallPages = Sample.account(vm,physical:8 << 30,pageSize:4096)
+    precondition(smallPages.used == 8*gib-147311*4096)
+    vm.purgeable_count = 500001
+    precondition(snapshot().apps == nil && snapshot().cached == nil)
+    vm.free_count = 1999
+    precondition(snapshot().free == nil && snapshot().used == nil)
+    vm.free_count = 3311
+    vm.external_page_count = .max
+    precondition(snapshot().used == nil)
+    precondition(Sample.account(vm,physical:4096,pageSize:0).used == nil)
+    precondition(detail(nil) == "–" && gb(nil) == "–")
+    precondition(PressureReading.value(nil) == nil)
+    precondition(PressureReading.value { $0.pointee = 68; return 1 } == nil)
+    precondition(PressureReading.value { $0.pointee = -1; return 0 } == nil)
+    precondition(PressureReading.value { $0.pointee = 101; return 0 } == nil)
+    precondition(PressureReading.value { $0.pointee = 68; return 0 } == 32)
+    precondition(PressureReading.value { $0.pointee = 0; return 0 } == 100)
+    precondition(PressureReading.value { $0.pointee = 100; return 0 } == 0)
+    PressureChart.test()
     let a = Sample()
     Thread.sleep(forTimeInterval: 2)
     let b = Sample()
     print("RAM", gb(b.used), "/", gb(total), "Swap", gb(b.swap), "Druck", b.state, "Out", speed(rate(b.outs,a.outs,b.time-a.time)), "pages", b.outs as Any)
     print("App",detail(b.apps),"Wired",detail(b.wired),"Compressed",detail(b.compressed),"Used",detail(b.used),"Cache",detail(b.cached),"Swap",detail(b.swap))
+    if let apps = b.apps, let wired = b.wired, let compressed = b.compressed,
+       let free = b.free, let used = b.used, let cached = b.cached {
+        precondition(used <= total - free && cached >= total - used - free)
+        print("Graph", b.graphValue as Any)
+        let parts = apps + wired + compressed
+        print("Free", detail(free), "Subtotal", detail(parts), "Difference", detail(used-parts))
+    }
     precondition(b.swap != nil && b.used != nil && b.pressure != 0 && b.outs != nil)
     precondition(rate(10,10,2) == 0 && rate(1,2,2) == nil && rate(128,0,2) == 64*page/1048576)
     exit(0)
@@ -90,9 +177,10 @@ class Dashboard: NSView {
         label(s.state,322,13,14,.labelColor,right:true)
         s.color.setFill()
         NSBezierPath(ovalIn:NSRect(x:167,y:17,width:9,height:9)).fill()
-        PressureChart.draw(history.map { .init(time:$0.time,level:$0.pressure) },
+        PressureChart.draw(history.map { .init(time:$0.time,level:$0.pressure,value:$0.graphValue) },
                            in:NSRect(x:16,y:40,width:306,height:32))
         label("−"+String(prefs.window)+tr(" min"," Min."),16,75,10)
+        label(tr("Graph value ","Graphenwert ") + (s.graphValue.map(String.init) ?? "–"),130,75,10)
         label(tr("Now","Jetzt"),322,75,10,right:true)
         func row(_ name:String,_ val:String,_ y:CGFloat,_ main:Bool = false) {
             label(name,16,y,main ? 14 : 12,main ? .labelColor : .secondaryLabelColor,bold:main)
