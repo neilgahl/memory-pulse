@@ -1,6 +1,10 @@
-# Memory Pulse 1.5
+# Memory Pulse 1.5.1
 
 Memory Pulse zeigt RAM-Belegung, Speicherdruck und Swap-Aktivität in der macOS-Menüleiste. Ein Klick öffnet den Verlauf und die einzelnen Speicherwerte. Die App speichert Messwerte nur im Arbeitsspeicher und sendet keine Telemetrie.
+
+## Neu in 1.5.1
+
+- **Bereinigung:** Das Info-Panel zeigt keine Bundle-ID mehr, die Bundle-ID ist neutral (`local.memory-pulse`), und der Maintainer-Name wurde aus den Projektdateien entfernt.
 
 ## Neu in 1.5
 
