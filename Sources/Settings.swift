@@ -11,7 +11,6 @@ extension Agent {
         return b
     }
     @objc func showSettings() {
-        hideTips()
         editing = true
         settings.subviews.forEach { $0.removeFromSuperview() }
         let tabs = NSSegmentedControl(labels:[tr("General","Allgemein"),tr("Menu Bar","Menüleiste"),"Swap"],trackingMode:.selectOne,target:self,action:#selector(changeTab(_:)))

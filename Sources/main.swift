@@ -50,7 +50,7 @@ class Agent: NSObject, NSApplicationDelegate {
     }
     @discardableResult
     func button(_ parent:NSView,_ title:String,_ symbol:String?,_ action:Selector,_ x:Int,_ width:Int,iconOnly:Bool=false) -> NSButton {
-        let b = FastTipButton(title:iconOnly ? "" : title,target:self,action:action)
+        let b = NSButton(title:iconOnly ? "" : title,target:self,action:action)
         b.controlSize = .small
         b.bezelStyle = .rounded
         if let symbol {
@@ -58,15 +58,10 @@ class Agent: NSObject, NSApplicationDelegate {
             b.imagePosition = iconOnly ? .imageOnly : .imageLeading
         }
         b.setAccessibilityLabel(title)
-        b.tipText = title
+        b.toolTip = title
         b.frame = NSRect(x:x,y:316,width:width,height:28)
         parent.addSubview(b)
         return b
-    }
-    func hideTips() {
-        for parent in [view,settings,about] {
-            for sub in parent.subviews { (sub as? FastTipButton)?.hideTip() }
-        }
     }
     func footer() {
         view.subviews.forEach { $0.removeFromSuperview() }
@@ -121,13 +116,11 @@ class Agent: NSObject, NSApplicationDelegate {
         showSettings()
     }
     @objc func done() {
-        hideTips()
         editing = false
         panel.contentView = view
         view.needsDisplay = true
     }
     @objc func showAbout() {
-        hideTips()
         editing = true
         about.subviews.forEach { $0.removeFromSuperview() }
         let info = Bundle.main.infoDictionary
@@ -165,7 +158,6 @@ class Agent: NSObject, NSApplicationDelegate {
     @objc func activity() { NSWorkspace.shared.open(URL(fileURLWithPath:"/System/Applications/Utilities/Activity Monitor.app")) }
     @objc func quit() { NSApp.terminate(nil) }
     func closePanel() {
-        hideTips()
         panel.orderOut(nil)
         if let m = monitor { NSEvent.removeMonitor(m); monitor = nil }
         if editing { done() }
