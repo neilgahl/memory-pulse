@@ -80,7 +80,7 @@ Die halbe Schwelle passt sich deiner Auswahl an. Nach einer Änderung beginnt ei
 
 ## Entfernen
 
-Beende die App und lege sie in den Papierkorb. Memory Pulse installiert keine Dienste oder Anmeldeobjekte. Wenn du zusätzlich die Einstellungen aller Kopien löschen möchtest, führe `defaults delete local.neil.Speicherblick` aus. Falls noch keine Einstellungen gespeichert wurden, kann die Domain fehlen.
+Beende die App und lege sie in den Papierkorb. Memory Pulse installiert keine Dienste oder Anmeldeobjekte. Wenn du zusätzlich die Einstellungen aller Kopien löschen möchtest, führe `defaults delete local.memory-pulse` aus. Falls noch keine Einstellungen gespeichert wurden, kann die Domain fehlen.
 
 ## Entwicklung
 

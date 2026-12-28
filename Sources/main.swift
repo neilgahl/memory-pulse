@@ -133,7 +133,7 @@ class Agent: NSObject, NSApplicationDelegate {
             iv.image = icon
             about.addSubview(iv)
         }
-        for (t,y,size,weight,sec) in [(name,24,17 as CGFloat,NSFont.Weight.semibold,false),("Version "+short+" ("+"Build"+" "+build+")",52,13 as CGFloat,NSFont.Weight.regular,false),(info?["CFBundleIdentifier"] as? String ?? "–",74,11 as CGFloat,NSFont.Weight.regular,true)] {
+        for (t,y,size,weight,sec) in [(name,24,17 as CGFloat,NSFont.Weight.semibold,false),("Version "+short+" ("+"Build"+" "+build+")",52,13 as CGFloat,NSFont.Weight.regular,false)] {
             let t2 = tag(t,y,size,weight,secondary:sec)
             t2.setFrameOrigin(NSPoint(x:92,y:y))
             about.addSubview(t2)

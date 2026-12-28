@@ -76,7 +76,7 @@ extension Agent {
         select(0,2)
         capture("swap-de")
         select(0,0)
-        let domain = "local.neil.Speicherblick.test." + UUID().uuidString
+        let domain = "local.memory-pulse.test." + UUID().uuidString
         let store = UserDefaults(suiteName:domain)!
         prefs.save(store)
         let saved = Preferences.load(store)

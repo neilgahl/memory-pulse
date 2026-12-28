@@ -1,6 +1,6 @@
 ## Was ändert sich und warum?
 
-## Wie kann Neil die Änderung ausprobieren?
+## Wie kann der Maintainer die Änderung ausprobieren?
 
 ## Prüfungen
 - [ ] App gebaut und Messwerte geprüft
