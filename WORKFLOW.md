@@ -10,7 +10,7 @@ Falls du keine Veröffentlichung willst, ersetze den GitHub-Teil durch „Nur lo
 
 ## Begriffe
 
-Git speichert den Verlauf lokal. GitHub hält die hochgeladene Kopie und die Reviews. Ein Repository umfasst Dateien und Verlauf. Ein Commit ist ein gespeicherter Stand mit Beschreibung und eindeutiger ID. Ein Tag gibt einem Stand einen Namen, etwa v1.4. Ein Branch hat seine eigene Folge von Änderungen. Ein Worktree ist ein weiterer Ordner für einen Branch im selben Repository. Ein Fork ist ein eigenes Repository auf Basis eines anderen, meist für die Mitarbeit an fremden Projekten. Für dieses Projekt reicht ein Branch.
+Git speichert den Verlauf lokal. GitHub hält die hochgeladene Kopie und die Reviews. Ein Repository umfasst Dateien und Verlauf. Ein Commit ist ein gespeicherter Stand mit Beschreibung und eindeutiger ID. Ein Tag gibt einem Stand einen Namen, etwa v1.5. Ein Branch hat seine eigene Folge von Änderungen. Ein Worktree ist ein weiterer Ordner für einen Branch im selben Repository. Ein Fork ist ein eigenes Repository auf Basis eines anderen, meist für die Mitarbeit an fremden Projekten. Für dieses Projekt reicht ein Branch.
 
 Ein Issue beschreibt eine Idee oder einen Fehler. Ein Push überträgt lokale Commits. Ein Pull Request (PR) schlägt die Übernahme eines Branches vor. Ein Draft ist ein Entwurf. Merge übernimmt die Änderung. Pull aktualisiert einen lokalen Branch aus GitHub. Ein Revert macht eine bestehende Änderung durch einen neuen Commit rückgängig.
 
@@ -52,8 +52,8 @@ Vor einem Merge genügt es, main zu verwenden und den Vorschlag zu schließen. N
 Für eine separate Kopie des ursprünglichen Stands im Projektordner ausführen. Dabei bleiben alle aktuellen Dateien unangetastet.
 
 ```bash
-git worktree add --detach "../Memory Pulse - v1.4" v1.4
-cd "../Memory Pulse - v1.4"
+git worktree add --detach "../Memory Pulse - v1.5" v1.5
+cd "../Memory Pulse - v1.5"
 bash build.sh
 ```
 
