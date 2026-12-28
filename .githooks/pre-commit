@@ -1,0 +1,5 @@
+#!/bin/sh
+if [ "$(git symbolic-ref --short -q HEAD)" = main ]; then
+  echo "main bleibt stabil. Erstelle zuerst einen Branch mit git switch -c feature/name." >&2
+  exit 1
+fi

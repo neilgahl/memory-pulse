@@ -34,3 +34,7 @@ Alle Seitenzahlen stammen aus host_statistics64 (HOST_VM_INFO64) und werden mit 
 Die Größen verwenden binäre Einheiten (1 GB entspricht hier 1024³ Bytes). Werte im Menü sind stärker gerundet als im Detailfenster. Apple garantiert keine Identität der abgeleiteten Größen mit der Aktivitätsanzeige. Menüleistenkürzel W und Comp bzw. Komp stehen für Wired und komprimierten Speicher. Der Pfeil nach oben zeigt Swap-out und der nach unten Swap-in. Wenn die Menüleiste zu voll wird, einzelne Werte abwählen.
 
 Die neuen Auswahlfelder sind optional. Einstellungen der Version 1.1 bleiben lesbar.
+
+## Entwicklung mit Git
+
+Siehe [Arbeitsablauf für lokale Modelle](WORKFLOW.md) und [Projektregeln](AGENTS.md).
