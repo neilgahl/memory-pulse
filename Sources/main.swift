@@ -146,7 +146,8 @@ class Agent: NSObject, NSApplicationDelegate {
         about.addSubview(tag(tr("Memory pressure in the menu bar.","Speicherdruck in der Menüleiste."),118))
         about.addSubview(tag(tr("Data: host_statistics64, vm.swapusage","Daten: host_statistics64, vm.swapusage"),146,11,.regular,secondary:true))
         about.addSubview(tag("+ kern.memorystatus_vm_pressure_level",164,11,.regular,secondary:true))
-        about.addSubview(tag(tr("Derived values may differ from Activity Monitor.","Abweichungen zur Aktivitätsanzeige sind möglich."),192,11,.regular,secondary:true))
+        about.addSubview(tag("+ memorystatus_get_level",182,11,.regular,secondary:true))
+        about.addSubview(tag(tr("Derived values may differ from Activity Monitor.","Abweichungen zur Aktivitätsanzeige sind möglich."),210,11,.regular,secondary:true))
         if let copyright = info?["NSHumanReadableCopyright"] as? String {
             about.addSubview(tag(copyright,278,11,.regular,secondary:true))
         }

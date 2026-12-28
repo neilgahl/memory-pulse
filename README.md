@@ -27,9 +27,13 @@ Im Projektordner bei geschlossener App mit `bash build.sh` neu bauen. Benötigt 
 
 `"Memory Pulse.app/Contents/MacOS/Memory Pulse" --test` prüft die Messwerte. Mit `--preview` werden die Bedienelemente getestet und PNG-Vorschauen ins aktuelle Verzeichnis geschrieben.
 
-## Messwerte ab Version 1.2
+## Messwerte
 
-Alle Seitenzahlen stammen aus host_statistics64 (HOST_VM_INFO64) und werden mit der Seitengröße multipliziert. App Memory ist die Differenz aus internal_page_count und purgeable_count. Memory Used ist die Summe aus App Memory, wire_count und compressor_page_count in Bytes. Cached Files umfasst external_page_count und purgeable_count. Unplausible negative Differenzen werden als fehlender Wert dargestellt. Swap Used stammt aus vm.swapusage, die Druckstufe aus kern.memorystatus_vm_pressure_level. Die Höhe der durchgehenden Fläche zeigt drei Stufen, keinen kontinuierlichen Prozentwert. Die Raten sind logische Speicherseiten pro tatsächlich verstrichener Zeit, umgerechnet in MB/s.
+Memory Pulse rechnet mit Seiten aus einer Abfrage von `host_statistics64` und der Seitengröße des Systems. Von den physischen Seiten werden die freien Seiten ohne spekulative Seiten (`free_count − speculative_count`) und die Dateiseiten (`external_page_count`) abgezogen. Das ergibt **RAM belegt**. Der Cache enthält zusätzlich löschbare Seiten (`purgeable_count`). Diese zählen auch zum belegten RAM. App-Speicher entspricht `internal_page_count − purgeable_count`. App-Speicher, Wired und komprimierter Speicher müssen sich daher nicht zum belegten RAM addieren. Ungültige Werte erscheinen als Strich.
+
+Die Farbe zeigt die Kernelstufe aus `kern.memorystatus_vm_pressure_level` (1 grün, 2 gelb, 4 rot, sonst grau). Die Höhe zeigt den **Graphenwert** von 0 bis 100 aus `100 − memorystatus_get_level`. Er gibt weder die RAM-Belegung in Prozent noch eine Gefahrenwahrscheinlichkeit an. Bei mehreren Messungen pro Pixel bleibt der höchste Wert mit seiner Farbe sichtbar. Fehlt die private Systemschnittstelle oder liefert sie einen Fehler, bleibt die Ampel aktiv und die Höhe fehlt. Vor einer App-Store-Veröffentlichung muss die Nutzung dieser Schnittstelle geprüft werden.
+
+Swap belegt stammt aus `vm.swapusage`. Die Raten sind logische Speicherseiten pro tatsächlich verstrichener Zeit, umgerechnet in MB/s.
 
 Die Größen verwenden binäre Einheiten (1 GB entspricht hier 1024³ Bytes). Werte im Menü sind stärker gerundet als im Detailfenster. Apple garantiert keine Identität der abgeleiteten Größen mit der Aktivitätsanzeige. Menüleistenkürzel W und Comp bzw. Komp stehen für Wired und komprimierten Speicher. Der Pfeil nach oben zeigt Swap-out und der nach unten Swap-in. Wenn die Menüleiste zu voll wird, einzelne Werte abwählen.
 

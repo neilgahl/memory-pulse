@@ -32,6 +32,8 @@ extension Agent {
             c.selectedSegment = option
             _ = c.sendAction(c.action,to:c.target)
         }
+        select(2,0)
+        precondition(timer?.timeInterval == 1)
         select(2,2)
         precondition(timer?.timeInterval == 5)
         select(3,3)

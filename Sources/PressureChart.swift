@@ -5,6 +5,7 @@ struct PressureChart {
     struct Point {
         let time: TimeInterval
         let level: Int32
+        let value: Int?
     }
     static func color(_ level: Int32) -> NSColor {
         switch level {
@@ -22,47 +23,56 @@ struct PressureChart {
         clip.addClip()
         NSColor.quaternaryLabelColor.setFill()
         rect.fill()
-        guard let last = samples.last else { return }
-        func x(_ p:Point) -> CGFloat {
-            rect.maxX - CGFloat((last.time-p.time)/duration)*rect.width
-        }
-        func y(_ p:Point) -> CGFloat {
-            rect.maxY - (p.level == 4 ? 32 : p.level == 2 ? 21 : 10)
-        }
-
-        // Join identical readings. Round only the transition into a new level.
-        var runs = [Point]()
-        for (index,sample) in samples.enumerated() where sample.level != runs.last?.level {
-            if index+1 < samples.count && samples[index+1].time <= last.time-duration { continue }
-            runs.append(sample)
-        }
-        let first = runs[0]
-        let start = max(rect.minX,min(rect.maxX-1,x(first)))
-        let area = NSBezierPath()
-        area.move(to:NSPoint(x:start,y:rect.maxY))
-        area.line(to:NSPoint(x:start,y:y(first)))
-        var edges = [start]
-        for (a,b) in zip(runs,runs.dropFirst()) {
-            let end = max(start,x(b))
-            let begin = max(start,x(a),end-3)
-            area.line(to:NSPoint(x:begin,y:y(a)))
-            let mid = (begin+end)/2
-            area.curve(to:NSPoint(x:end,y:y(b)),controlPoint1:NSPoint(x:mid,y:y(a)),controlPoint2:NSPoint(x:mid,y:y(b)))
-            edges.append(mid)
-        }
-        area.line(to:NSPoint(x:rect.maxX,y:y(last)))
-        area.line(to:NSPoint(x:rect.maxX,y:rect.maxY))
-        area.close()
-        area.addClip()
-        // Paint adjoining runs on pixel boundaries to avoid hairline gaps.
-        edges.append(rect.maxX)
         let scale = NSGraphicsContext.current?.cgContext.ctm.a.magnitude ?? 1
-        for (i,p) in runs.enumerated() {
-            let left = i == 0 ? rect.minX : (edges[i]*scale).rounded()/scale
-            let right = (edges[i+1]*scale).rounded()/scale
-            guard right > left else { continue }
-            color(p.level).setFill()
-            NSRect(x:left,y:rect.minY,width:right-left,height:rect.height).fill()
+        let width = Int((rect.width * scale).rounded())
+        let pixels = columns(samples, seconds:duration, width:width)
+        for (index, point) in pixels.enumerated() {
+            guard let point, let value = point.value else { continue }
+            let height = rect.height * CGFloat(value) / 100
+            color(point.level).setFill()
+            NSRect(x:rect.minX + CGFloat(index)/scale, y:rect.maxY-height,
+                   width:1/scale, height:height).fill()
         }
+    }
+
+    // Hold each reading until the next tick. Retain the peak and its own
+    // kernel color when several readings land in the same display pixel.
+    static func columns(_ samples:[Point], seconds:TimeInterval, width:Int) -> [Point?] {
+        guard let last = samples.last, width > 0, seconds > 0 else { return [] }
+        let start = last.time - seconds
+        var pixels = [Point?](repeating:nil, count:width)
+        func column(_ time:TimeInterval) -> Int {
+            min(width-1, Int(max(0, time-start) / seconds * Double(width)))
+        }
+        for (i,p) in samples.enumerated() {
+            guard let value = p.value else { continue }
+            let next = i+1 < samples.count ? samples[i+1].time : last.time
+            guard next > start else { continue }
+            let left = column(p.time)
+            let end = next-p.time >= 12 ? left+1 : max(left+1, column(next))
+            for x in left..<end where value >= (pixels[x]?.value ?? -1) {
+                pixels[x] = p
+            }
+        }
+        return pixels
+    }
+
+    static func test() {
+        for step in [1.0,2.0,5.0] {
+            let points = [Point(time:0,level:1,value:32), Point(time:step,level:1,value:65),
+                          Point(time:2*step,level:2,value:65), Point(time:3*step,level:4,value:nil)]
+            let pixels = columns(points,seconds:3*step,width:12)
+            precondition(pixels[0]?.value == 32 && pixels[4]?.value == 65)
+            precondition(pixels[4]?.level == 1 && pixels[8]?.level == 2 && pixels[11] == nil)
+            precondition(columns(points,seconds:1800,width:20)[19]?.value == 65)
+            precondition(columns(points,seconds:step,width:12)[0]?.level == 2)
+        }
+        let spike = [Point(time:0,level:1,value:20), Point(time:1,level:2,value:75),
+                     Point(time:2,level:1,value:24)]
+        let peak = columns(spike,seconds:1800,width:306)[305]
+        precondition(peak?.value == 75 && peak?.level == 2)
+        let gap = [Point(time:0,level:1,value:32), Point(time:15,level:1,value:31)]
+        precondition(columns(gap,seconds:15,width:15)[7] == nil)
+        precondition(color(3) == .systemGray)
     }
 }
