@@ -17,7 +17,7 @@ extension Agent {
         toggle()
         update()
         capture("detail-en")
-        let aboutButton = view.subviews.compactMap { $0 as? NSButton }.first { $0.toolTip == "About" }!
+        let aboutButton = view.subviews.compactMap { $0 as? FastTipButton }.first { $0.tipText == "About" }!
         aboutButton.performClick(nil)
         precondition(editing)
         precondition(about.subviews.contains { ($0 as? NSTextField)?.stringValue.contains("Version") == true })
@@ -87,7 +87,7 @@ extension Agent {
         capture("settings-de")
         tap(settings,"Fertig")
         capture("detail-de")
-        view.subviews.compactMap { $0 as? NSButton }.first { $0.toolTip == "Info" }!.performClick(nil)
+        view.subviews.compactMap { $0 as? FastTipButton }.first { $0.tipText == "Info" }!.performClick(nil)
         capture("about-de")
         tap(about,"Fertig")
         tap(view,"Einstellungen")
