@@ -1,0 +1,16 @@
+.DS_Store
+*.app/
+*.dSYM/
+.build/
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+.env
+.env.*
+*.pem
+*.p12
+*.mobileprovision
+*.log
+*-en.png
+*-de.png
