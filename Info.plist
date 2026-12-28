@@ -1,6 +1,6 @@
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>Memory Pulse</string>
-<key>CFBundleIdentifier</key><string>local.neil.Speicherblick</string>
+<key>CFBundleIdentifier</key><string>local.memory-pulse</string>
 <key>CFBundleName</key><string>Memory Pulse</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleVersion</key><string>7</string><key>CFBundleShortVersionString</key><string>1.5</string>
