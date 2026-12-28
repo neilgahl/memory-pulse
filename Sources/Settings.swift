@@ -20,16 +20,25 @@ extension Agent {
         settings.addSubview(tabs)
         switch tab {
         case 0:
-            label(tr("Language","Sprache"),61)
-            segments(["English","Deutsch"],en ? 0 : 1,56,#selector(languageChanged(_:)),tr("Language","Sprache"))
-            label(tr("Refresh interval","Aktualisierung"),101)
-            segments(["1 s","2 s","5 s"],Preferences.intervals.firstIndex(of:prefs.interval) ?? 1,96,#selector(intervalChanged(_:)),tr("Refresh","Intervall"))
-            label(tr("History (min)","Verlauf (Min.)"),141)
-            segments(["2","5","15","30"],Preferences.windows.firstIndex(of:prefs.window) ?? 0,136,#selector(historyChanged(_:)),tr("History","Verlauf"))
-            _ = check(tr("Adaptive refresh","Adaptives Messintervall"),prefs.eco != false,188,100)
-            label(tr("After 30 s of normal pressure and no swap I/O,","Nach 30 s ohne Swap-Aktivität bei grünem"),218,11,.regular,secondary:true)
-            label(tr("check every 8 s while the panel is closed.","Druck misst die App im Hintergrund alle 8 s."),234,11,.regular,secondary:true)
-            label(tr("Opening the panel restores your interval.","Beim Öffnen gilt wieder dein Messintervall."),260,11,.regular,secondary:true)
+            label(tr("Language","Sprache"),69)
+            segments(["English","Deutsch"],en ? 0 : 1,64,#selector(languageChanged(_:)),tr("Language","Sprache"))
+            label(tr("Refresh interval","Aktualisierung"),120)
+            segments(["1 s","2 s","5 s"],Preferences.intervals.firstIndex(of:prefs.interval) ?? 1,115,#selector(intervalChanged(_:)),tr("Refresh","Intervall"))
+            label(tr("History (min)","Verlauf (Min.)"),171)
+            segments(["2","5","15","30"],Preferences.windows.firstIndex(of:prefs.window) ?? 0,166,#selector(historyChanged(_:)),tr("History","Verlauf"))
+            let adaptive = check(tr("Adaptive refresh","Adaptives Messintervall"),prefs.eco != false,220,100)
+            adaptive.sizeToFit()
+            let hint = tr(
+                "After 30 seconds of normal memory pressure and no swap activity, Memory Pulse checks every 8 seconds while the panel is closed. Opening the panel or detecting activity restores your interval.",
+                "Nach 30 Sekunden bei normalem Speicherdruck ohne Swap-Aktivität misst Memory Pulse bei geschlossenem Fenster alle 8 Sekunden. Beim Öffnen oder bei erkannter Aktivität gilt wieder dein Intervall."
+            )
+            let help = NSImageView(frame:NSRect(x:adaptive.frame.maxX+5,y:adaptive.frame.midY-9,width:18,height:18))
+            help.image = NSImage(systemSymbolName:"exclamationmark.circle",accessibilityDescription:tr("Adaptive refresh help","Hilfe zum adaptiven Messintervall"))
+            help.contentTintColor = .secondaryLabelColor
+            help.toolTip = hint
+            help.setAccessibilityHelp(hint)
+            adaptive.setAccessibilityHelp(hint)
+            settings.addSubview(help)
         case 1:
             _ = check(tr("Compact","Kompakt"),prefs.compact == true,49,101,15,144)
             _ = check(tr("Show units","Einheiten"),prefs.units == true,49,102,174,144)
