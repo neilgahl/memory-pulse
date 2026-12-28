@@ -25,6 +25,14 @@ extension Agent {
         tap(about,"Done")
         precondition(!editing)
         tap(view,"Settings")
+        func checkHelp(_ prefix:String) {
+            let help = settings.subviews.compactMap { $0 as? NSImageView }.first!
+            let checkbox = settings.subviews.compactMap { $0 as? NSButton }.first { $0.tag == 100 }!
+            precondition(help.image != nil && help.toolTip?.hasPrefix(prefix) == true)
+            precondition(help.frame.minX > checkbox.frame.maxX && settings.bounds.contains(help.frame))
+            precondition(!settings.subviews.contains { ($0 as? NSTextField)?.stringValue.hasPrefix(prefix) == true })
+        }
+        checkHelp("After 30")
         capture("settings-en")
         func controls() -> [NSSegmentedControl] { settings.subviews.compactMap { $0 as? NSSegmentedControl } }
         func select(_ idx:Int,_ option:Int) {
@@ -73,6 +81,7 @@ extension Agent {
         store.removePersistentDomain(forName:domain)
         precondition(!saved.english && !saved.swap && !saved.ram && !saved.rateShown && saved.interval == 5 && saved[.inRate] && saved[.apps] && saved[.compressed] && saved[.percent])
         precondition(saved.limit == 25 && saved.window == 30 && saved.fields.first == .used)
+        checkHelp("Nach 30")
         capture("settings-de")
         tap(settings,"Fertig")
         capture("detail-de")
