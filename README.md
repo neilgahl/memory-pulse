@@ -31,7 +31,7 @@ Im kompakten Modus steht **R** für RAM, **A** für App-Speicher, **W** für Wir
 
 ## Verlauf und Messintervall
 
-<img src="Settings.png" width="338" alt="Allgemeine Einstellungen mit Sprachwahl, Messintervall, Verlauf und Hilfe zum adaptiven Messintervall">
+<img src="Images/Settings.png" width="338" alt="Allgemeine Einstellungen mit Sprachwahl, Messintervall, Verlauf und Hilfe zum adaptiven Messintervall">
 
 Unter **Allgemein** wählst du zwischen 1, 2 und 5 Sekunden pro Messung. Der Verlauf umfasst 2, 5, 15 oder 30 Minuten. Voreingestellt sind 2 Sekunden und 2 Minuten. Beim Wechsel des Zeitfensters bleiben bisherige Messungen verfügbar. Nach dem Aufwachen beginnt die Grafik neu.
 
